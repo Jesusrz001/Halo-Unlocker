@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Build output
+dist/
+
+# Reverse-engineering workspace: third-party binary + assets extracted from the
+# game. Never redistribute these. docs/unlockables.md documents how to recreate
+# the folder from a local game install.
+extract/
+
+# Real save files - personal progress. Created at runtime by backup.ps1 and by
+# every write the tool makes.
+backups/
+snapshots/
+*.sav
+*.sav.bak.*
+
+# Except the neutral test fixture (tag lists emptied, no personal progress).
+!tests/fixture.sav

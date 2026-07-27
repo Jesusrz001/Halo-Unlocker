@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meteorite-savetool — Halo: Campaign Evolved unlocker</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --panel: #ffffff;
+    --ink: #1a1d21;
+    --muted: #5b6470;
+    --line: #dfe3e8;
+    --accent: #1f7a4d;
+    --accent-soft: #e6f3ec;
+    --warn: #8a5a00;
+    --warn-soft: #fdf3dd;
+    --code-bg: #14171c;
+    --code-ink: #e8ecf1;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216;
+      --panel: #171b21;
+      --ink: #e7ebf0;
+      --muted: #97a1ad;
+      --line: #2a313a;
+      --accent: #4ecb8d;
+      --accent-soft: #163024;
+      --warn: #e0b25e;
+      --warn-soft: #2e2415;
+      --code-bg: #0a0c10;
+      --code-ink: #e8ecf1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1216; --panel: #171b21; --ink: #e7ebf0; --muted: #97a1ad;
+    --line: #2a313a; --accent: #4ecb8d; --accent-soft: #163024;
+    --warn: #e0b25e; --warn-soft: #2e2415; --code-bg: #0a0c10; --code-ink: #e8ecf1;
+  }
+  :root[data-theme="light"] {
+    --bg: #f7f8fa; --panel: #ffffff; --ink: #1a1d21; --muted: #5b6470;
+    --line: #dfe3e8; --accent: #1f7a4d; --accent-soft: #e6f3ec;
+    --warn: #8a5a00; --warn-soft: #fdf3dd; --code-bg: #14171c; --code-ink: #e8ecf1;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  header { margin-bottom: 36px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 1.05rem; margin: 0 0 16px; }
+  .badge {
+    display: inline-block; background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 999px;
+    padding: 4px 12px; font-size: 0.82rem; font-weight: 600;
+  }
+
+  h2 {
+    font-size: 1.3rem; margin: 44px 0 14px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--line); letter-spacing: -0.01em;
+  }
+  h3 { font-size: 1.05rem; margin: 28px 0 10px; }
+  p { margin: 0 0 14px; }
+  a { color: var(--accent); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 20px; margin: 0 0 18px;
+  }
+  .note {
+    background: var(--warn-soft); border-left: 3px solid var(--warn);
+    border-radius: 6px; padding: 14px 16px; margin: 18px 0;
+  }
+  .note strong { color: var(--warn); }
+
+  ol.steps { padding-left: 22px; margin: 0; }
+  ol.steps > li { margin-bottom: 14px; }
+
+  pre {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; margin: 12px 0;
+    font-size: 0.88rem; line-height: 1.55; position: relative;
+  }
+  pre, code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+                    "Liberation Mono", monospace; }
+  :not(pre) > code {
+    background: var(--accent-soft); color: var(--accent);
+    padding: 2px 6px; border-radius: 4px; font-size: 0.88em;
+    word-break: break-word;
+  }
+  .cmt { color: #7f8a99; }
+
+  .copy {
+    position: absolute; top: 8px; right: 8px; background: #2b323c;
+    color: #cfd6de; border: 1px solid #3c444f; border-radius: 5px;
+    font-size: 0.72rem; padding: 3px 9px; cursor: pointer; opacity: 0;
+    transition: opacity .15s;
+  }
+  pre:hover .copy, .copy:focus { opacity: 1; }
+  .copy:hover { background: #363e49; }
+
+  .scroll { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+  th, td {
+    text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th { font-weight: 600; color: var(--muted); font-size: 0.82rem;
+       text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+  td code { white-space: nowrap; }
+  .ok { color: var(--accent); font-weight: 600; }
+  .partial { color: var(--warn); font-weight: 600; }
+
+  footer {
+    margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 0.86rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="badge">Verified in-game</span>
+  <h1>meteorite-savetool</h1>
+  <p class="sub">Unlock skulls, missions and rally points in <strong>Halo:
+  Campaign Evolved</strong> by editing your save directly — no debug menu, no mod
+  manager, no game files touched.</p>
+  <p>Unlocks in this game are stored as plain text strings inside
+  <code>Progress.sav</code>. Adding a string unlocks the thing. That is the whole
+  trick — there is no packed bitfield to corrupt and no checksum to defeat.</p>
+</header>
+
+<div class="panel">
+  <strong>Proof it works:</strong> the Iron skull was written into the save with
+  this tool, the debug-menu <code>Game.ini</code> was renamed away, and Iron
+  still appeared as unlocked in the game's own Skulls menu. The game then
+  re-saved the file and produced <em>byte-for-byte identical</em> output to this
+  tool's — its serializer and ours agree exactly.
+</div>
+
+<h2>Two ways to run this</h2>
+
+<p><strong>Standalone build</strong> — no Python, nothing to install. Close the
+game, double-click <em>Unlock Everything.bat</em>, launch the game. It's an
+unsigned executable, so SmartScreen may warn once: <em>More info → Run
+anyway</em>. If that's all you need, you can stop reading here.</p>
+
+<p><strong>From source</strong> — everything below. More control, and you can
+read every line before it touches your save.</p>
+
+<h2>Quick start</h2>
+
+<p>You need <a href="https://www.python.org/downloads/">Python 3</a> — tick
+<em>“Add python.exe to PATH”</em> during install. Nothing else: the tool imports
+only Python's standard library, so there is no <code>pip install</code> step and
+no venv.</p>
+
+<p>Windows only — it reads <code>%LOCALAPPDATA%</code> and checks whether the
+game is running.</p>
+
+<ol class="steps">
+  <li><strong>Close the game.</strong> The tool refuses to run while it is open.</li>
+  <li>Open a terminal in this folder — <kbd>Shift</kbd> + right-click →
+      <em>Open PowerShell here</em>.</li>
+  <li>See where you stand:
+<pre><code>python unlock.py</code></pre></li>
+  <li>Unlock everything:
+<pre><code>python unlock.py all</code></pre></li>
+  <li>Launch the game and check.</li>
+</ol>
+
+<p>Changed your mind? This puts back the newest automatic backup:</p>
+<pre><code>python unlock.py restore</code></pre>
+
+<h2>What you get</h2>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>Category</th><th>How many</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>Skulls</td><td>56</td><td>game executable — one <span class="ok">confirmed in-game</span></td></tr>
+    <tr><td>Mission unlocks</td><td>11</td><td>extracted from the game's DataTable</td></tr>
+    <tr><td>Difficulty completions</td><td>91 (7 × 13)</td><td>same</td></tr>
+    <tr><td>Rally points</td><td>45</td><td>same</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>203 tags</strong></td><td>all read verbatim from game files</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Nothing is guessed. Every tag string was read out of the game's own data, and
+<code>registry_test.py</code> confirms the registry reproduces every tag that
+appears in real save files.</p>
+
+<div class="note">
+  <strong>Two things worth knowing.</strong> Six skulls are registered but
+  <em>hidden from the in-game list</em> — <code>CustomBlue</code>,
+  <code>CustomRed</code>, <code>CustomYellow</code>, <code>EnduranceSpec</code>,
+  <code>Foreign</code>, <code>Scarab</code>. Almost certainly dev entries;
+  setting them is harmless, they just don't appear. And there are
+  <strong>7 difficulty tiers, not 4</strong> — <code>Easy</code>,
+  <code>Normal</code>, <code>Heroic</code>, <code>Legendary</code>, plus
+  <code>LASO</code> (Legendary All Skulls On), <code>Remix</code> and
+  <code>Remix.Deathless</code>.
+</div>
+
+<h2>Commands</h2>
+
+<h3><code>unlock.py</code> — the simple one</h3>
+<pre><code>python unlock.py                 <span class="cmt"># status: what is unlocked right now</span>
+python unlock.py all             <span class="cmt"># unlock everything known</span>
+python unlock.py skulls          <span class="cmt"># only skulls (safest, fully verified)</span>
+python unlock.py missions        <span class="cmt"># only mission unlocks</span>
+python unlock.py difficulties    <span class="cmt"># only difficulty completions</span>
+python unlock.py rally           <span class="cmt"># only the known rally points</span>
+python unlock.py registry        <span class="cmt"># what the tool knows, and how it knows</span>
+python unlock.py restore         <span class="cmt"># undo, from newest backup</span></code></pre>
+
+<h3>The debug menu</h3>
+<p>The game ships with a hidden developer menu — free camera, skull toggles,
+teleport and more. It's switched on by a config file the game doesn't create for
+you.</p>
+<pre><code>python unlock.py debug-menu           <span class="cmt"># is it on?</span>
+python unlock.py debug-menu on        <span class="cmt"># turn it on</span>
+python unlock.py debug-menu off       <span class="cmt"># turn it back off</span></code></pre>
+<p>Or do everything at once:</p>
+<pre><code>python unlock.py all --with-debug-menu</code></pre>
+<p>This writes six <code>bEnableDebugMenu*=True</code> keys to
+<code>%LOCALAPPDATA%\Meteorite\Saved\Config\Windows\Game.ini</code> and marks that
+file <strong>read-only</strong> — otherwise the game rewrites it on exit and the
+setting is lost. Other settings already in the file are preserved, and the
+previous version is backed up first.</p>
+<div class="note">
+  This is the one feature that changes a file <strong>outside</strong> your save.
+  <code>off</code> removes only the debug-menu section, leaving everything else
+  intact.
+</div>
+
+<p>Flags work before or after the command:</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>--dry-run</code></td><td>show exactly what would change, write nothing</td></tr>
+    <tr><td><code>--yes</code> / <code>-y</code></td><td>skip the confirmation prompt</td></tr>
+    <tr><td><code>--json</code></td><td>machine-readable output, for scripts and agents</td></tr>
+    <tr><td><code>--save PATH</code></td><td>target a different save file</td></tr>
+    <tr><td><code>--force</code></td><td>write even if the game appears to be running</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Want to see the plan first?</p>
+<pre><code>python unlock.py all --dry-run</code></pre>
+
+<h3>Picking individual things</h3>
+<p>Same command, more precise verbs.</p>
+<pre><code>python unlock.py list-skulls
+python unlock.py enable-skull iron
+python unlock.py enable-skull "grunt birthday party" mythic
+python unlock.py disable-skull scarab
+python unlock.py lock-skulls          <span class="cmt"># re-lock skulls; progress kept</span>
+python unlock.py dump-json out.json
+python unlock.py apply-json out.json
+python unlock.py list-tags --filter Skull
+python unlock.py add-tag Blam.Skull.Iron
+python unlock.py remove-tag Blam.Skull.Iron</code></pre>
+
+<p>Skull names are forgiving — these all mean the same skull:</p>
+<pre><code>iron   Iron   IRON   skull_iron   Blam.Skull.Iron
+"black eye"   blackeye   black_eye   BlackEye</code></pre>
+
+<p>Partial names work when unambiguous (<code>thunder</code> →
+<code>Thunderstorm</code>). Ambiguous ones are <em>rejected</em> with a list of
+candidates rather than silently guessing wrong.</p>
+
+<p><code>enable-skull --notify</code> leaves the skull out of the “already seen”
+list so the game flags it as a <strong>new</strong> unlock — a good way to
+confirm an edit actually landed.</p>
+
+<h3>The rest</h3>
+<pre><code>python unlock.py dump-save                  <span class="cmt"># every field with byte offsets</span>
+python tests\cli_test.py                    <span class="cmt"># 109 end-to-end checks</span>
+python tests\roundtrip_test.py              <span class="cmt"># prove the parser is lossless</span>
+.\tools\backup.ps1 -Label before-something  <span class="cmt"># snapshot saves + checksums</span></code></pre>
+
+<h2>Is this safe?</h2>
+
+<p>Every write runs all of this, and aborts if any step fails:</p>
+<ol>
+  <li><strong>Refuses to run if the game is open</strong> — a running game would
+      overwrite your edit.</li>
+  <li><strong>Writes a backup first</strong> —
+      <code>Progress.sav.bak.&lt;UTC&gt;</code>, beside the save.</li>
+  <li><strong>Re-parses its own output</strong> and re-serializes it; the two
+      must match exactly.</li>
+  <li><strong>Proves only values changed</strong> — it copies every original
+      value back into the new file and requires the result to be the
+      <em>original bytes</em>. If property order, names, types or the header
+      shifted, it stops.</li>
+  <li><strong>Writes to a temp file</strong>, reads it back, compares, then
+      renames atomically.</li>
+  <li><strong>Prints old and new SHA256</strong> so you can see what happened.</li>
+</ol>
+
+<p>The parser never guesses: any property type or struct layout it doesn't
+recognise raises an error instead of being approximated.</p>
+
+<p>Your campaign progress is never touched — <code>lock-skulls</code> filters to
+<code>Blam.Skull.*</code> specifically, so mission and checkpoint tags survive.
+<code>CoreSave_0.sav</code>, your actual campaign save, is never opened for
+writing; it's a different format entirely (magic <code>HALO</code>, not Unreal's
+<code>GVAS</code>).</p>
+
+<h3>If something goes wrong</h3>
+<pre><code>python unlock.py restore</code></pre>
+<p>Or restore any snapshot in <code>backups\</code> by hand:</p>
+<pre><code>Copy-Item "backups\&lt;timestamp&gt;\Progress.sav" `
+  "$env:LOCALAPPDATA\Meteorite\Saved\SaveGames\Progress.sav" -Force</code></pre>
+<p>Worst case, deleting <code>Progress.sav</code> makes the game build a fresh
+one. You'd lose skull unlocks and menu progress — <strong>not</strong> your
+campaign saves.</p>
+
+<h2>Troubleshooting</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td><code>save not found</code></td>
+        <td>Launch the game once and quit — that creates the file.</td></tr>
+    <tr><td><code>game appears to be running</code></td>
+        <td>Close it. If it crashed and left a process behind, check Task
+            Manager, or use <code>--force</code> if you're sure.</td></tr>
+    <tr><td><code>python is not recognized</code></td>
+        <td>Python isn't on your PATH. Reinstall with “Add python.exe to PATH”
+            ticked.</td></tr>
+    <tr><td>A skull didn't appear</td>
+        <td>Some may also need a mission completed. Use <code>--notify</code> as
+            a diagnostic: if the game shows it as <em>new</em>, your edit was
+            read.</td></tr>
+    <tr><td><code>not a GVAS save</code></td>
+        <td>You pointed it at <code>CoreSave_0.sav</code>. It only handles
+            <code>Progress.sav</code>.</td></tr>
+    <tr><td><code>post-header byte … refusing to continue</code></td>
+        <td>A game update probably changed the format. Don't force it — the
+            guard is doing its job.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>For other Claude instances &amp; scripts</h2>
+<p><code>--json</code> works on every command. Writes require <code>--yes</code>
+explicitly — a JSON-mode write without it returns
+<code>{"error": "pass --yes with --json to write"}</code> and exit code 1, so an
+agent can't modify a save by accident.</p>
+<pre><code>python unlock.py status --json      <span class="cmt"># {"groups": {...}, "unrecognized_tags": [...]}</span>
+python unlock.py registry --json    <span class="cmt"># every known tag + confidence label</span>
+python unlock.py all --json --yes   <span class="cmt"># {"added": [...], "inferred_count": N}</span></code></pre>
+<p>Confidence labels: <code>verified</code> (read from game files),
+<code>observed</code> (seen in a real save), <code>inferred</code> (built from a
+naming pattern). Prefer <code>verified</code> when correctness matters.</p>
+<p>For anything else, use <code>progress_parser.SaveFile</code> directly —
+<code>parse()</code> / <code>serialize()</code> are lossless, and
+<code>walk()</code> yields <code>(path, property)</code> pairs.</p>
+
+<h2>Files</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>unlock.py</code></td><td><strong>the only command you run</strong></td></tr>
+    <tr><td><code>AGENTS.md</code></td><td>instructions for AI agents</td></tr>
+    <tr><td><code>src\progress_parser.py</code></td><td>the save format reader/writer</td></tr>
+    <tr><td><code>src\progress_modifier.py</code></td><td>save-editing engine behind the CLI</td></tr>
+    <tr><td><code>src\registry.py</code></td><td>what is unlockable, with provenance</td></tr>
+    <tr><td><code>src\registry_data.py</code></td><td>generated tag data extracted from the game</td></tr>
+    <tr><td><code>src\debugmenu.py</code></td><td>debug-menu <code>Game.ini</code> handling</td></tr>
+    <tr><td><code>docs\</code></td><td>this guide, format notes, research, validation report, packaging</td></tr>
+    <tr><td><code>tests\cli_test.py</code></td><td>109 end-to-end CLI checks</td></tr>
+    <tr><td><code>tests\roundtrip_test.py</code></td><td>correctness proof — the game-patch canary</td></tr>
+    <tr><td><code>tools\backup.ps1</code></td><td>manual snapshots with checksums</td></tr>
+    <tr><td><code>backups\</code></td><td>snapshots, each with <code>checksums.txt</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Disclaimer</h2>
+<p>Unofficial fan tool. Not affiliated with or endorsed by 343 Industries, Xbox
+Game Studios, or Microsoft. Halo and Halo: Campaign Evolved are their
+trademarks.</p>
+<p>It edits <strong>your own local single-player save</strong>. The game has no
+multiplayer and no anti-cheat, so there is nobody to cheat against and no other
+player affected. Two honest caveats anyway:</p>
+<ul>
+  <li>Unlocking things you haven't earned can spoil content, and may fire Steam
+      achievements you'd rather earn yourself.</li>
+  <li>Save editing is inherently at your own risk. The tool backs up before every
+      write and <code>restore</code> undoes the last change, but your saves are
+      your responsibility. No warranty of any kind.</li>
+</ul>
+<p>Nothing here modifies, patches, or redistributes game files.</p>
+
+<footer>
+  Built against Halo: Campaign Evolved — Steam AppID 2806050, Unreal Engine
+  5.5.4, build <code>++Meteorite+Rel-i343-Meteorite-2606-CU2</code>. A game patch
+  could change the save format; <code>roundtrip_test.py</code> is the canary —
+  run it first. If it fails, the parser stops rather than writing something it
+  doesn't understand.
+</footer>
+
+</div>
+<script>
+document.querySelectorAll("pre").forEach(function (pre) {
+  var btn = document.createElement("button");
+  btn.className = "copy";
+  btn.type = "button";
+  btn.textContent = "copy";
+  btn.addEventListener("click", function () {
+    var code = pre.querySelector("code");
+    var text = (code ? code.innerText : pre.innerText)
+      .split("\n")
+      .map(function (line) { return line.replace(/\s*#.*$/, "").trimEnd(); })
+      .filter(function (line) { return line.length; })
+      .join("\n");
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = "copied";
+      setTimeout(function () { btn.textContent = "copy"; }, 1400);
+    }, function () {
+      btn.textContent = "failed";
+      setTimeout(function () { btn.textContent = "copy"; }, 1400);
+    });
+  });
+  pre.appendChild(btn);
+});
+</script>
+</body>
+</html>

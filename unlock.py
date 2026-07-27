@@ -7,7 +7,18 @@ replacing anything.
 
     python unlock.py                 what is unlocked right now
     python unlock.py all             unlock everything
-    python unlock.py restore         undo, from the newest backup
+    python unlock.py restore         roll the save file back to a backup
+
+THIS IS A ONE-WAY TOOL. Unlocks sync to Halo's progression service the next time
+the game runs, and that service only ever merges upward - it will not accept a
+downgrade. Once an unlock has been seen by the server it comes back on every
+launch, whatever the local file says. Verified directly: a full rollback to an
+untouched 24-tag save was overwritten with 202 tags on the next launch, with
+CoreSave_0.sav never touched.
+
+So `restore` restores the *file*, not your unlock state. There is no undo for
+unlocking. Removing tags locally is only useful for inspecting how the game
+reacts - see remove-tag.
 
 Add --json to any command for machine-readable output. See AGENTS.md.
 """
@@ -303,21 +314,6 @@ def cmd_enable_skull(args) -> int:
     return toggle_skulls(args, [pm.resolve(n) for n in args.name], True)
 
 
-def cmd_disable_skull(args) -> int:
-    return toggle_skulls(args, [pm.resolve(n) for n in args.name], False)
-
-
-def cmd_lock_skulls(args) -> int:
-    save, _ = pm.load(args.save)
-    present = [t.text[len(pm.TAG_PREFIX):]
-               for t in pm.container(save, pm.UNLOCKED_PATH).tags
-               if t.text.startswith(pm.TAG_PREFIX)]
-    if not present:
-        print(json.dumps({"skulls": []}) if args.json else "No skulls to re-lock.")
-        return 0
-    return toggle_skulls(args, present, False)
-
-
 def edit_tags(args, tags: list[str], add: bool) -> int:
     save, original = pm.load(args.save)
     unlocked = pm.container(save, pm.UNLOCKED_PATH)
@@ -526,8 +522,10 @@ def build_parser() -> argparse.ArgumentParser:
         prog="unlock.py",
         description="Unlock skulls, missions and rally points in "
                     "Halo: Campaign Evolved.",
-        epilog="Close the game before writing. Backups are automatic. "
-               "Flags may go before or after the command. "
+        epilog="One-way tool: unlocks sync to Halo's servers on the next launch "
+               "and cannot be reversed locally. 'restore' rolls back the file, "
+               "not your unlocks. Close the game before writing. Backups are "
+               "automatic. Flags may go before or after the command. "
                "Most people only need:  python unlock.py all",
     )
     add_common(p, suppress=False)
@@ -556,17 +554,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--notify", action="store_true",
                    help="leave out of NotifiedGameplayTags so the game flags it new")
 
-    s = add("disable-skull", "re-lock one or more skulls", cmd_disable_skull)
-    s.add_argument("name", nargs="+")
-
-    add("lock-skulls", "re-lock every skull (mission progress untouched)",
-        cmd_lock_skulls)
-
     s = add("debug-menu", "turn the in-game debug menu on or off", cmd_debug_menu)
     s.add_argument("state", nargs="?", choices=["on", "off"],
                    help="omit to just show the current state")
 
-    add("restore", "restore the newest automatic backup", cmd_restore)
+    add("restore", "roll the save file back to the newest automatic backup "
+                   "(does NOT undo unlocks - the server restores them)",
+        cmd_restore)
 
     s = add("list-skulls", "list every skull and its state", cmd_list_skulls)
     s.add_argument("--only-unlocked", action="store_true")
@@ -581,7 +575,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("tag", nargs="+")
     s.add_argument("--notify", action="store_true")
 
-    s = add("remove-tag", "remove raw gameplay tags verbatim", cmd_remove_tag)
+    s = add("remove-tag", "remove raw gameplay tags verbatim (debugging only - "
+                          "the server puts them back on the next launch)",
+            cmd_remove_tag)
     s.add_argument("tag", nargs="+")
 
     s = add("dump-json", "write current state to JSON", cmd_dump_json)

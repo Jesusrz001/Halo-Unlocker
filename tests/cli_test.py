@@ -220,22 +220,28 @@ def test_skulls(tmp: Path) -> None:
 
     s("skulls", "--yes")
     check("skulls all on", s.counts()["skulls"] == (56, 56))
-    r = s("disable-skull", "iron", "--yes")
-    check("disable-skull exits 0", r.returncode == 0, r.stderr)
-    check("disable-skull removed one", s.counts()["skulls"] == (55, 56))
 
 
-def test_lock_skulls_preserves_progress(tmp: Path) -> None:
-    s = Save(tmp, "lock.sav")
-    s("all", "--yes")
-    r = s("lock-skulls", "--yes")
-    check("lock-skulls exits 0", r.returncode == 0, r.stderr)
-    counts = s.counts()
-    check("lock-skulls removed every skull", counts["skulls"] == (0, 56), str(counts))
-    check("lock-skulls kept missions", counts["missions"] == (11, 11), str(counts))
-    check("lock-skulls kept difficulties",
-          counts["difficulties"] == (91, 91), str(counts))
-    check("lock-skulls kept rally points", counts["rally"] == (45, 45), str(counts))
+def test_removed_commands_are_gone(tmp: Path) -> None:
+    """The server merges unlocks upward and never accepts a downgrade, so the
+    subtractive commands could not do what their names promised. They are gone;
+    remove-tag survives as a documented debugging primitive."""
+    s = Save(tmp, "gone.sav")
+    for name in ("disable-skull", "lock-skulls", "disable-all"):
+        r = s(name, "--yes")
+        check(f"{name} no longer exists", r.returncode != 0,
+              f"exit {r.returncode}: {r.stdout[:120]}")
+
+    # argparse re-wraps help to the terminal width, so collapse whitespace
+    # before matching or these assertions break on a narrow console.
+    help_text = " ".join(run("--help").stdout.split())
+    check("help does not advertise removed commands",
+          not any(n in help_text for n in ("disable-skull", "lock-skulls")),
+          help_text)
+    check("help warns the tool is one-way",
+          "one-way tool" in help_text.lower(), help_text)
+    check("restore help does not claim to undo unlocks",
+          "does NOT undo unlocks" in help_text, help_text)
 
 
 def test_json_roundtrip(tmp: Path) -> None:
@@ -247,7 +253,7 @@ def test_json_roundtrip(tmp: Path) -> None:
     check("dump-json exits 0", s("dump-json", str(out)).returncode == 0)
     check("dump-json wrote a file", out.is_file())
 
-    s("lock-skulls", "--yes")
+    s("remove-tag", "Blam.Skull.Iron", "--yes")
     check("save changed before apply", sha(s.path) != full)
 
     r = s("apply-json", str(out), "--yes")
@@ -431,8 +437,8 @@ def main() -> int:
         test_groups(tmp)
         print("\nskull commands")
         test_skulls(tmp)
-        print("\nlock-skulls preserves progress")
-        test_lock_skulls_preserves_progress(tmp)
+        print("\nremoved subtractive commands")
+        test_removed_commands_are_gone(tmp)
         print("\njson dump/apply")
         test_json_roundtrip(tmp)
         print("\nraw tag commands")

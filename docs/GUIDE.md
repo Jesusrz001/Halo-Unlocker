@@ -47,11 +47,21 @@ Python's standard library, so there is no `pip install` step and no venv.
 
 5. Launch the game and check.
 
-Changed your mind?
+### There is no undo — read this before step 4
 
-```powershell
-python unlock.py restore
-```
+Unlocks sync to Halo's progression service the moment the game next runs. That
+service merges upward only; it will not accept a downgrade. Once an unlock has
+reached the server it is restored on every launch, whatever your local file
+says.
+
+This is not a guess. It was tested directly: `Progress.sav` was rolled all the
+way back to an untouched 24-tag backup, the debug menu was switched off, and
+the game was launched. It came back with 202 tags — the tool's own signature —
+and `CoreSave_0.sav` was never written.
+
+So `python unlock.py restore` restores the **file**, not your unlock state. It
+is a safety net for a bad write, not a way to change your mind. Decide before
+you run `all`.
 
 ---
 
@@ -93,7 +103,7 @@ python unlock.py missions        # only mission unlocks
 python unlock.py difficulties    # only difficulty completions
 python unlock.py rally           # only the known rally points
 python unlock.py registry        # what the tool knows about, and how it knows
-python unlock.py restore         # undo, from the newest automatic backup
+python unlock.py restore         # roll the save FILE back to a backup
 ```
 
 ### The debug menu
@@ -151,8 +161,6 @@ Same command, more precise verbs.
 python unlock.py list-skulls
 python unlock.py enable-skull iron
 python unlock.py enable-skull "grunt birthday party" mythic
-python unlock.py disable-skull scarab
-python unlock.py lock-skulls          # re-lock every skull; mission progress kept
 python unlock.py dump-json out.json
 python unlock.py apply-json out.json
 python unlock.py list-tags --filter Skull
@@ -200,8 +208,12 @@ Every write does all of this, and aborts if any step fails:
 The parser also refuses to guess. Any property type or struct layout it does not
 recognise raises an error instead of being approximated.
 
-Your campaign progress is never touched: `lock-skulls` filters to `Blam.Skull.*`
-specifically, so mission and checkpoint tags survive.
+Your campaign progress is never touched — the tool only ever appends unlock
+tags, and `remove-tag` acts on exactly the tags you name.
+
+`disable-skull` and `lock-skulls` used to live here. They were removed: the
+server restores anything they took away, so they could not do what their names
+promised.
 
 `CoreSave_0.sav` (your actual campaign save) is never opened for writing. It is a
 different format entirely — magic `HALO`, not Unreal's `GVAS`.
@@ -316,8 +328,9 @@ Two honest caveats anyway:
 
 - Unlocking things you haven't earned can spoil content, and may fire Steam
   achievements you'd rather earn yourself.
+- **It cannot be undone.** Unlocks reach Halo's servers on the next launch and
+  merge into your account permanently. No local action reverses that.
 - Save editing is inherently at your own risk. The tool backs up before every
-  write and `restore` undoes the last change, but your saves are your
-  responsibility. No warranty of any kind.
+  write, but your saves are your responsibility. No warranty of any kind.
 
 Nothing here modifies, patches, or redistributes game files.

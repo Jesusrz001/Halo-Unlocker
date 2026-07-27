@@ -24,7 +24,13 @@ Then **close the game** and run:
 python unlock.py all
 ```
 
-That's it. Changed your mind? `python unlock.py restore`.
+That's it.
+
+> **This is one-way. There is no undo.** Unlocks sync to Halo's progression
+> service the next time the game runs, and that service only ever merges
+> upward — it will not accept a downgrade. Once an unlock has reached the
+> server it comes back on every launch no matter what the local file says.
+> Be sure before you run it.
 
 To also switch on the debug menu (free camera, skull toggles, teleport):
 
@@ -39,9 +45,12 @@ python unlock.py                   what's unlocked right now
 python unlock.py all               unlock everything
 python unlock.py skulls            just the skulls
 python unlock.py debug-menu on     enable the debug menu
-python unlock.py restore           undo the last change
+python unlock.py restore           roll the save file back to a backup
 python unlock.py --help            everything else
 ```
+
+`restore` restores the *file*, not your unlock state — the server puts unlocks
+back on the next launch. It is a safety net for a bad write, not an undo.
 
 Add `--dry-run` to any command to see what it would do without touching
 anything.
@@ -81,9 +90,13 @@ Two honest caveats anyway:
 
 - Unlocking things you haven't earned can spoil content, and may fire Steam
   achievements you'd rather earn yourself.
+- **It cannot be undone.** Unlocks reach Halo's servers on the next launch and
+  are merged into your account permanently. Restoring a backup, deleting the
+  save, and turning the debug menu off all fail to reverse it — verified
+  directly: a rollback to an untouched 24-tag save came back as 202 tags on the
+  next launch.
 - Save editing is inherently at your own risk. The tool backs up before every
-  write and `restore` undoes the last change, but your saves are your
-  responsibility. No warranty of any kind.
+  write, but your saves are your responsibility. No warranty of any kind.
 
 Nothing here modifies, patches, or redistributes game files.
 

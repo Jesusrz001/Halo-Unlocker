@@ -4,6 +4,31 @@ You are operating a save-file editor for **Halo: Campaign Evolved**. This file
 tells you how to drive it safely. If a human asked you to "unlock everything",
 the whole job is one command — read *Safety rules* first.
 
+> ## Read this before you promise anything
+>
+> **Unlocking is irreversible, and you must tell the human so before you do it.**
+>
+> Unlocks sync to Halo's progression service the next time the game launches.
+> That service merges upward only — it never accepts a downgrade. Once an
+> unlock has reached the server it is restored on every subsequent launch
+> regardless of the local file.
+>
+> This was verified directly: `Progress.sav` was rolled back to an untouched
+> 24-tag backup, the debug menu was disabled, and the game was launched. It
+> came back with 202 tags — the tool's own signature — while `CoreSave_0.sav`
+> was never written. Removing tags locally, restoring backups, and deleting
+> the save all fail to reverse an unlock.
+>
+> Consequences for you:
+> - Never tell a human an unlock can be undone. It cannot.
+> - `restore` rolls back the **file**, not the unlock state. Do not present it
+>   as an undo.
+> - Confirm explicitly before any unlocking write. "You can always restore" is
+>   not true and must not be part of your reasoning.
+> - The subtractive commands (`disable-skull`, `lock-skulls`, `disable-all`)
+>   have been **removed** because they could not deliver what their names
+>   promised. Do not try to reimplement them via `remove-tag`.
+
 ## Environment
 
 - Windows. Python 3 on `PATH` as `python`. **The tool has no runtime
@@ -79,20 +104,24 @@ not a failure, and re-adding them is harmless but pointless.
 python unlock.py all --json --yes                    # everything
 python unlock.py skulls --json --yes                 # one category
 python unlock.py all --with-debug-menu --json --yes  # everything + debug menu
-python unlock.py restore --json --yes                # undo newest backup
+python unlock.py restore --json --yes                # roll the FILE back (not an undo)
 ```
 
 Per-item control:
 
 ```powershell
 python unlock.py enable-skull iron --yes
-python unlock.py disable-skull scarab --yes
-python unlock.py lock-skulls --yes            # re-lock all skulls, keep progress
 python unlock.py add-tag Blam.Skull.Iron --yes
-python unlock.py remove-tag Blam.Skull.Iron --yes
+python unlock.py remove-tag Blam.Skull.Iron --yes   # debugging only - see below
 python unlock.py dump-json out.json
 python unlock.py apply-json out.json --yes
 ```
+
+`remove-tag` still exists because it is how you investigate the server's
+behaviour after a game patch — write a removal, launch, see what comes back.
+It is **not** a way to lock something again: the tag returns on the next
+launch. If a human asks you to re-lock or remove an unlock, tell them it is
+not possible rather than running this and implying it worked.
 
 Skull names are case- and spacing-insensitive: `iron`, `IRON`, `skull_iron` and
 `Blam.Skull.Iron` all resolve. Ambiguous prefixes are **rejected** with the
@@ -160,7 +189,9 @@ spec corrupts the file. See `docs/format.md`.
 - Do not write tag strings you invented or pattern-matched.
 - Do not disable, weaken, or work around the verification steps in
   `progress_modifier.write_save`.
-- Do not delete backups (`*.bak.*`, `backups\`) — they are the user's undo.
+- Do not delete backups (`*.bak.*`, `backups\`) — they are the user's only way
+  back to a known-good **file**, even though they cannot reverse an unlock.
+- Do not describe any operation as reversible. Unlocking is permanent.
 - Do not redistribute anything under `extract\` — it contains a third-party
   binary and assets extracted from the game.
 - Do not change `Game.ini` unless the human asked for the debug menu.

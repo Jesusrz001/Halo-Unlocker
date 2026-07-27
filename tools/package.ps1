@@ -153,8 +153,16 @@ setlocal
 cd /d "%~dp0"
 echo.
 echo === Halo: Campaign Evolved Unlocker ===
+echo.
+echo This unlocks every skull, mission, difficulty and rally point.
+echo.
+echo THIS CANNOT BE UNDONE. Unlocks sync to Halo's servers the next
+echo time the game runs and come back on every launch afterwards.
+echo Restoring a backup does not reverse it. Be sure.
+echo.
 echo Close the game first if it's running.
 echo.
+echo Press Ctrl+C to cancel, or
 pause
 echo.
 "%~dp0Unlock.exe" all --yes
@@ -169,13 +177,21 @@ cd /d "%~dp0"
 echo.
 pause
 "@
-        'Undo (Restore Backup).bat' = @"
+        'Restore Save File.bat' = @"
 @echo off
 setlocal
 cd /d "%~dp0"
 echo.
-echo === Halo: Campaign Evolved Unlocker - Undo ===
-echo Restores your save from the most recent automatic backup.
+echo === Halo: Campaign Evolved Unlocker - Restore Save File ===
+echo.
+echo This puts back the most recent automatic backup of your save file.
+echo.
+echo It does NOT undo unlocking. Unlocks are stored on Halo's servers
+echo once the game has run, and they come back on the next launch no
+echo matter what this does to the local file. There is no undo.
+echo.
+echo Use this only if a write went wrong.
+echo.
 echo Close the game first if it's running.
 echo.
 pause
@@ -224,17 +240,31 @@ How to use
 
 That's it.
 
-Changed your mind?
-  Double-click "Undo (Restore Backup).bat".
+
+THERE IS NO UNDO - read before step 2
+-------------------------------------
+
+Unlocks sync to Halo's servers the next time the game runs, and
+that service only ever merges upward - it will not accept a
+downgrade. Once an unlock has reached the server it comes back
+on every launch, whatever the local save file says.
+
+This was tested directly: the save was rolled all the way back
+to an untouched backup, the debug menu was switched off, and the
+game was launched. Everything came back unlocked.
+
+"Restore Save File.bat" puts back the save FILE. It does not
+undo unlocking. Nothing does. Be sure before you run it.
 
 
 The files
 ---------
 
-  Unlock Everything.bat       Unlock everything.
+  Unlock Everything.bat       Unlock everything. Permanent.
   Show Status.bat             See what is currently unlocked.
   Enable Debug Menu.bat       Turn on the hidden in-game debug menu.
-  Undo (Restore Backup).bat   Roll back the most recent change.
+  Restore Save File.bat       Put back the last save-file backup.
+                              NOT an undo for unlocking.
   Unlock.exe                  The tool itself (full CLI available).
   backups/                    Automatic snapshots (created on first run).
 
@@ -249,7 +279,8 @@ Yes. Every write:
   - prints old and new file hashes so you can see what changed
 
 Your campaign progress (checkpoints, saves) is never touched.
-If anything goes wrong, run "Undo (Restore Backup).bat".
+If a write goes wrong, run "Restore Save File.bat" - but note
+again that this recovers the file, not your unlock state.
 
 
 Windows may warn about the .exe
@@ -288,9 +319,10 @@ against. Two honest caveats anyway:
 
   - Unlocking things you haven't earned can spoil content, and
     may fire Steam achievements you'd rather earn yourself.
+  - It cannot be undone. Unlocks reach Halo's servers on the
+    next launch and merge into your account permanently.
   - Save editing is at your own risk. This backs up before every
-    write and "Undo (Restore Backup).bat" reverts the last
-    change, but your saves are your responsibility. No warranty.
+    write, but your saves are your responsibility. No warranty.
 
 Nothing here modifies, patches, or redistributes game files.
 "@

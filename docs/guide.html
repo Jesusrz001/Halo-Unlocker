@@ -15,6 +15,8 @@
     --accent-soft: #e6f3ec;
     --warn: #8a5a00;
     --warn-soft: #fdf3dd;
+    --danger: #a3282d;
+    --danger-soft: #fdeaea;
     --code-bg: #14171c;
     --code-ink: #e8ecf1;
     --radius: 10px;
@@ -30,6 +32,8 @@
       --accent-soft: #163024;
       --warn: #e0b25e;
       --warn-soft: #2e2415;
+      --danger: #f08a8a;
+      --danger-soft: #331b1c;
       --code-bg: #0a0c10;
       --code-ink: #e8ecf1;
     }
@@ -83,6 +87,14 @@
     border-radius: 6px; padding: 14px 16px; margin: 18px 0;
   }
   .note strong { color: var(--warn); }
+  .warn {
+    background: var(--danger-soft); border-left: 4px solid var(--danger);
+    border-radius: 6px; padding: 16px 18px; margin: 22px 0;
+  }
+  .warn h3 { color: var(--danger); margin: 0 0 10px; font-size: 1.02rem; }
+  .warn p { margin: 0 0 10px; }
+  .warn p:last-child { margin-bottom: 0; }
+  .warn strong { color: var(--danger); }
 
   ol.steps { padding-left: 22px; margin: 0; }
   ol.steps > li { margin-bottom: 14px; }
@@ -181,8 +193,20 @@ game is running.</p>
   <li>Launch the game and check.</li>
 </ol>
 
-<p>Changed your mind? This puts back the newest automatic backup:</p>
-<pre><code>python unlock.py restore</code></pre>
+<div class="warn">
+<h3>There is no undo — read this before you run it</h3>
+<p>Unlocks sync to Halo's progression service the moment the game next runs.
+That service merges upward only; it will not accept a downgrade. Once an unlock
+has reached the server it is restored on every launch, whatever your local file
+says.</p>
+<p>This was tested directly: <code>Progress.sav</code> was rolled all the way
+back to an untouched 24-tag backup, the debug menu was switched off, and the
+game was launched. It came back with 202 tags — the tool's own signature — and
+<code>CoreSave_0.sav</code> was never written.</p>
+<p><code>python unlock.py restore</code> restores the <strong>file</strong>, not
+your unlock state. It's a safety net for a bad write, not a way to change your
+mind. Decide before you run <code>all</code>.</p>
+</div>
 
 <h2>What you get</h2>
 
@@ -225,7 +249,7 @@ python unlock.py missions        <span class="cmt"># only mission unlocks</span>
 python unlock.py difficulties    <span class="cmt"># only difficulty completions</span>
 python unlock.py rally           <span class="cmt"># only the known rally points</span>
 python unlock.py registry        <span class="cmt"># what the tool knows, and how it knows</span>
-python unlock.py restore         <span class="cmt"># undo, from newest backup</span></code></pre>
+python unlock.py restore         <span class="cmt"># roll the save FILE back to a backup</span></code></pre>
 
 <h3>The debug menu</h3>
 <p>The game ships with a hidden developer menu — free camera, skull toggles,
@@ -269,8 +293,6 @@ previous version is backed up first.</p>
 <pre><code>python unlock.py list-skulls
 python unlock.py enable-skull iron
 python unlock.py enable-skull "grunt birthday party" mythic
-python unlock.py disable-skull scarab
-python unlock.py lock-skulls          <span class="cmt"># re-lock skulls; progress kept</span>
 python unlock.py dump-json out.json
 python unlock.py apply-json out.json
 python unlock.py list-tags --filter Skull
@@ -317,11 +339,15 @@ python tests\roundtrip_test.py              <span class="cmt"># prove the parser
 <p>The parser never guesses: any property type or struct layout it doesn't
 recognise raises an error instead of being approximated.</p>
 
-<p>Your campaign progress is never touched — <code>lock-skulls</code> filters to
-<code>Blam.Skull.*</code> specifically, so mission and checkpoint tags survive.
+<p>Your campaign progress is never touched — the tool only ever appends unlock
+tags, and <code>remove-tag</code> acts on exactly the tags you name.
 <code>CoreSave_0.sav</code>, your actual campaign save, is never opened for
 writing; it's a different format entirely (magic <code>HALO</code>, not Unreal's
 <code>GVAS</code>).</p>
+
+<p><code>disable-skull</code> and <code>lock-skulls</code> used to live here.
+They were removed: the server restores anything they took away, so they could
+not do what their names promised.</p>
 
 <h3>If something goes wrong</h3>
 <pre><code>python unlock.py restore</code></pre>
@@ -405,9 +431,11 @@ player affected. Two honest caveats anyway:</p>
 <ul>
   <li>Unlocking things you haven't earned can spoil content, and may fire Steam
       achievements you'd rather earn yourself.</li>
+  <li><strong>It cannot be undone.</strong> Unlocks reach Halo's servers on the
+      next launch and merge into your account permanently. No local action
+      reverses that.</li>
   <li>Save editing is inherently at your own risk. The tool backs up before every
-      write and <code>restore</code> undoes the last change, but your saves are
-      your responsibility. No warranty of any kind.</li>
+      write, but your saves are your responsibility. No warranty of any kind.</li>
 </ul>
 <p>Nothing here modifies, patches, or redistributes game files.</p>
 

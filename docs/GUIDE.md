@@ -59,9 +59,9 @@ way back to an untouched 24-tag backup, the debug menu was switched off, and
 the game was launched. It came back with 202 tags — the tool's own signature —
 and `CoreSave_0.sav` was never written.
 
-So `python unlock.py restore` restores the **file**, not your unlock state. It
-is a safety net for a bad write, not a way to change your mind. Decide before
-you run `all`.
+Backups are still written before every change, so the previous bytes are always
+recoverable — but recovering the file does not recover your unlock state.
+Decide before you run `all`.
 
 ---
 
@@ -103,7 +103,6 @@ python unlock.py missions        # only mission unlocks
 python unlock.py difficulties    # only difficulty completions
 python unlock.py rally           # only the known rally points
 python unlock.py registry        # what the tool knows about, and how it knows
-python unlock.py restore         # roll the save FILE back to a backup
 ```
 
 ### The debug menu
@@ -161,11 +160,6 @@ Same command, more precise verbs.
 python unlock.py list-skulls
 python unlock.py enable-skull iron
 python unlock.py enable-skull "grunt birthday party" mythic
-python unlock.py dump-json out.json
-python unlock.py apply-json out.json
-python unlock.py list-tags --filter Skull
-python unlock.py add-tag Blam.Skull.Iron
-python unlock.py remove-tag Blam.Skull.Iron
 ```
 
 Skull names are forgiving — all of these mean the same skull:
@@ -184,11 +178,15 @@ game shows it as a **new** unlock. Nice for confirming an edit actually landed.
 ### The rest
 
 ```powershell
-python unlock.py dump-save                   # every field with byte offsets
-python tests\cli_test.py                     # 109 end-to-end checks
+python tests\cli_test.py                     # end-to-end checks
 python tests\roundtrip_test.py               # prove the parser is lossless
 .\tools\backup.ps1 -Label before-something   # snapshot both saves + checksums
 ```
+
+There are also maintenance and debugging commands — working with backups
+directly, dumping the save's structure, editing raw tag strings. They are
+hidden from `--help` because none of them do what someone hoping to undo an
+unlock would want. See [DEV_COMMANDS.md](https://github.com/Jesusrz001/meteorite-savetool/blob/main/docs/DEV_COMMANDS.md).
 
 ---
 
@@ -220,19 +218,19 @@ different format entirely — magic `HALO`, not Unreal's `GVAS`.
 
 ### If something goes wrong
 
-```powershell
-python unlock.py restore
-```
-
-Or restore any snapshot in `backups\` by hand:
+Every write leaves a backup next to the save. To put the previous bytes back:
 
 ```powershell
-Copy-Item "backups\<timestamp>\Progress.sav" `
+Copy-Item "$env:LOCALAPPDATA\Meteorite\Saved\SaveGames\Progress.sav.bak.<stamp>" `
   "$env:LOCALAPPDATA\Meteorite\Saved\SaveGames\Progress.sav" -Force
 ```
 
 Worst case, deleting `Progress.sav` makes the game build a fresh one. You would
-lose skull unlocks and menu progress, **not** your campaign saves.
+lose menu progress, **not** your campaign saves.
+
+Neither recovers unlocks you have already applied — the server restores those
+on the next launch either way. See [DEV_COMMANDS.md](https://github.com/Jesusrz001/meteorite-savetool/blob/main/docs/DEV_COMMANDS.md) for the
+maintenance commands and the evidence behind that.
 
 ---
 
@@ -297,7 +295,7 @@ Use `progress_parser.SaveFile` directly for anything else — `parse()` /
 | `docs\unlockables.md` | research findings and confidence levels |
 | `docs\report.md` | in-game validation evidence |
 | `docs\packaging.md` | how releases are built |
-| `tests\cli_test.py` | 109 end-to-end CLI checks |
+| `tests\cli_test.py` | 137 end-to-end CLI checks |
 | `tests\roundtrip_test.py` | correctness proof — the game-patch canary |
 | `tests\registry_test.py` | checks the registry against tags in real saves |
 | `tools\backup.ps1` | manual snapshots with checksums |

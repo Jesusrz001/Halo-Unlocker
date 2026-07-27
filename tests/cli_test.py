@@ -110,8 +110,8 @@ def test_read_only(s: Save) -> None:
 
     r = run("--help")
     check("--help exits 0", r.returncode == 0, r.stderr)
-    for cmd in ("all", "skulls", "enable-skull", "debug-menu", "restore",
-                "list-tags", "dump-json"):
+    for cmd in ("all", "skulls", "enable-skull", "debug-menu", "list-skulls",
+                "registry"):
         check(f"--help lists '{cmd}'", cmd in r.stdout, r.stdout)
 
     r = s("status")
@@ -240,8 +240,19 @@ def test_removed_commands_are_gone(tmp: Path) -> None:
           help_text)
     check("help warns the tool is one-way",
           "one-way tool" in help_text.lower(), help_text)
-    check("restore help does not claim to undo unlocks",
-          "does NOT undo unlocks" in help_text, help_text)
+
+    # Maintenance commands are hidden from --help so nobody reaches for them
+    # expecting an undo, but they must keep working for existing scripts.
+    hidden = ("restore", "list-tags", "dump-save", "add-tag", "remove-tag",
+              "dump-json", "apply-json")
+    for name in hidden:
+        check(f"'{name}' hidden from --help", name not in help_text, help_text)
+        r = run(name, "--help")
+        check(f"'{name}' still runs", r.returncode == 0, r.stderr)
+
+    check("help points at the dev docs",
+          "DEV_COMMANDS.md" in help_text, help_text)
+    check("dev docs exist", (ROOT / "docs" / "DEV_COMMANDS.md").is_file())
 
 
 def test_json_roundtrip(tmp: Path) -> None:

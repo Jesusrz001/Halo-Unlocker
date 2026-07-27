@@ -66,8 +66,8 @@ the whole job is one command — read *Safety rules* first.
 python unlock.py status --json
 python unlock.py registry --json
 python unlock.py list-skulls --json
-python unlock.py list-tags --filter Skull
-python unlock.py dump-save                 # every field with byte offsets
+python unlock.py list-tags --filter Skull  # hidden command - see below
+python unlock.py dump-save                 # hidden command - see below
 ```
 
 `status --json`:
@@ -104,29 +104,37 @@ not a failure, and re-adding them is harmless but pointless.
 python unlock.py all --json --yes                    # everything
 python unlock.py skulls --json --yes                 # one category
 python unlock.py all --with-debug-menu --json --yes  # everything + debug menu
-python unlock.py restore --json --yes                # roll the FILE back (not an undo)
 ```
 
 Per-item control:
 
 ```powershell
 python unlock.py enable-skull iron --yes
-python unlock.py add-tag Blam.Skull.Iron --yes
-python unlock.py remove-tag Blam.Skull.Iron --yes   # debugging only - see below
-python unlock.py dump-json out.json
-python unlock.py apply-json out.json --yes
 ```
-
-`remove-tag` still exists because it is how you investigate the server's
-behaviour after a game patch — write a removal, launch, see what comes back.
-It is **not** a way to lock something again: the tag returns on the next
-launch. If a human asks you to re-lock or remove an unlock, tell them it is
-not possible rather than running this and implying it worked.
 
 Skull names are case- and spacing-insensitive: `iron`, `IRON`, `skull_iron` and
 `Blam.Skull.Iron` all resolve. Ambiguous prefixes are **rejected** with the
 candidate list rather than resolved arbitrarily — surface that to the human
 instead of picking one.
+
+## Hidden commands
+
+`restore`, `add-tag`, `remove-tag`, `list-tags`, `dump-save`, `dump-json` and
+`apply-json` still work but are **absent from `--help`**. They are maintenance
+and debugging tools, documented in `docs/DEV_COMMANDS.md`.
+
+They are hidden rather than removed because they are genuinely useful for
+investigating the game — but none of them do what someone hoping to undo an
+unlock would want, and surfacing them invites exactly that mistake.
+
+Rules for you:
+
+- **Do not offer them to a human who asked to undo, re-lock, or remove an
+  unlock.** Tell them it is not possible. Running `remove-tag` and reporting
+  success would be misleading — the tag returns on the next launch.
+- Use them when the human is debugging the tool, investigating save format
+  changes after a game patch, or explicitly asks for raw tag access.
+- `restore` rolls back the save **file** only.
 
 ## Debug menu
 
@@ -155,7 +163,7 @@ not a GVAS save, unknown or ambiguous skull name.
 ## Verifying your work
 
 ```powershell
-python tests\cli_test.py         # 109 end-to-end checks
+python tests\cli_test.py         # 137 end-to-end checks
 python tests\roundtrip_test.py   # parser is lossless - the game-patch canary
 python tests\registry_test.py    # registry matches real save contents
 ```

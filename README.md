@@ -45,12 +45,8 @@ python unlock.py                   what's unlocked right now
 python unlock.py all               unlock everything
 python unlock.py skulls            just the skulls
 python unlock.py debug-menu on     enable the debug menu
-python unlock.py restore           roll the save file back to a backup
 python unlock.py --help            everything else
 ```
-
-`restore` restores the *file*, not your unlock state — the server puts unlocks
-back on the next launch. It is a safety net for a bad write, not an undo.
 
 Add `--dry-run` to any command to see what it would do without touching
 anything.
@@ -61,7 +57,10 @@ Every write backs up your save first, verifies the rewritten file byte-for-byte,
 and refuses to run while the game is open. Your campaign progress is never
 touched — `CoreSave_0.sav` is never written to.
 
-If something looks wrong: `python unlock.py restore`.
+Backups pile up next to the save as `Progress.sav.bak.<timestamp>`, so the
+previous bytes are always recoverable. That said, recovering the file does not
+undo an unlock — see the warning above. Maintenance commands for working with
+backups directly are in [DEV_COMMANDS.md](https://github.com/Jesusrz001/meteorite-savetool/blob/main/docs/DEV_COMMANDS.md).
 
 ## More
 
@@ -106,7 +105,7 @@ Nothing here modifies, patches, or redistributes game files.
 unlock.py     the only command you run
 src/          parser, registry, debug-menu handling
 docs/         guides, research notes, packaging
-tests/        109 end-to-end checks (python tests/cli_test.py)
+tests/        137 end-to-end checks (python tests/cli_test.py)
 tools/        backup and release scripts
 ```
 

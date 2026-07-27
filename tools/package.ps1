@@ -177,29 +177,6 @@ cd /d "%~dp0"
 echo.
 pause
 "@
-        'Restore Save File.bat' = @"
-@echo off
-setlocal
-cd /d "%~dp0"
-echo.
-echo === Halo: Campaign Evolved Unlocker - Restore Save File ===
-echo.
-echo This puts back the most recent automatic backup of your save file.
-echo.
-echo It does NOT undo unlocking. Unlocks are stored on Halo's servers
-echo once the game has run, and they come back on the next launch no
-echo matter what this does to the local file. There is no undo.
-echo.
-echo Use this only if a write went wrong.
-echo.
-echo Close the game first if it's running.
-echo.
-pause
-echo.
-"%~dp0Unlock.exe" restore --yes
-echo.
-pause
-"@
         'Enable Debug Menu.bat' = @"
 @echo off
 setlocal
@@ -253,8 +230,7 @@ This was tested directly: the save was rolled all the way back
 to an untouched backup, the debug menu was switched off, and the
 game was launched. Everything came back unlocked.
 
-"Restore Save File.bat" puts back the save FILE. It does not
-undo unlocking. Nothing does. Be sure before you run it.
+Nothing undoes it. Be sure before you run it.
 
 
 The files
@@ -263,10 +239,7 @@ The files
   Unlock Everything.bat       Unlock everything. Permanent.
   Show Status.bat             See what is currently unlocked.
   Enable Debug Menu.bat       Turn on the hidden in-game debug menu.
-  Restore Save File.bat       Put back the last save-file backup.
-                              NOT an undo for unlocking.
   Unlock.exe                  The tool itself (full CLI available).
-  backups/                    Automatic snapshots (created on first run).
 
 
 Is this safe?
@@ -279,8 +252,15 @@ Yes. Every write:
   - prints old and new file hashes so you can see what changed
 
 Your campaign progress (checkpoints, saves) is never touched.
-If a write goes wrong, run "Restore Save File.bat" - but note
-again that this recovers the file, not your unlock state.
+
+A backup of your save is written next to it before every change,
+named Progress.sav.bak.<timestamp>, in:
+
+  %LOCALAPPDATA%\Meteorite\Saved\SaveGames\
+
+If a write ever goes wrong you can copy one back by hand. Note
+that this recovers the file, not your unlock state - unlocks come
+back from the server regardless.
 
 
 Windows may warn about the .exe
@@ -341,6 +321,7 @@ Nothing here modifies, patches, or redistributes game files.
         'docs\GUIDE.md'            = @('user', 'dev')
         'docs\guide.html'          = @('user', 'dev')
         'AGENTS.md'                = @('dev')
+        'docs\DEV_COMMANDS.md'     = @('dev')
         'docs\format.md'           = @('dev')
         'docs\unlockables.md'      = @('dev')
         'docs\report.md'           = @('dev')
@@ -418,13 +399,23 @@ try {
                 $out | Select-Object -Last 12
                 throw "exe --help failed"
             }
-            if (($out -join "`n") -notmatch 'registry.*skulls.*missions') {
-                # relaxed: help just needs to enumerate the commands, order not fixed
-                $joined = $out -join "`n"
-                foreach ($cmd in 'registry','skulls','missions','all','restore') {
-                    if ($joined -notmatch [regex]::Escape($cmd)) {
-                        throw "exe --help missing command: $cmd"
-                    }
+            # Help must list the public commands. Order is not fixed, so check
+            # membership rather than a single ordered pattern.
+            $joined = $out -join "`n"
+            foreach ($cmd in 'status','all','skulls','missions','enable-skull',
+                             'debug-menu','registry') {
+                if ($joined -notmatch [regex]::Escape($cmd)) {
+                    throw "exe --help missing command: $cmd"
+                }
+            }
+            # Maintenance commands are hidden from help but must still run.
+            foreach ($cmd in 'restore','remove-tag','dump-save') {
+                if ($joined -match "^\s+$([regex]::Escape($cmd))\s{2,}\S") {
+                    throw "exe --help should not advertise '$cmd'"
+                }
+                $null = & $exePath $cmd --help 2>&1
+                if ($LASTEXITCODE -ne 0) {
+                    throw "hidden command '$cmd' no longer runs in the exe"
                 }
             }
             # registry needs the fixture to open; use the repo copy for verify only.

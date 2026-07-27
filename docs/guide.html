@@ -203,9 +203,9 @@ says.</p>
 back to an untouched 24-tag backup, the debug menu was switched off, and the
 game was launched. It came back with 202 tags — the tool's own signature — and
 <code>CoreSave_0.sav</code> was never written.</p>
-<p><code>python unlock.py restore</code> restores the <strong>file</strong>, not
-your unlock state. It's a safety net for a bad write, not a way to change your
-mind. Decide before you run <code>all</code>.</p>
+<p>Backups are still written before every change, so the previous bytes are
+always recoverable — but recovering the file does not recover your unlock
+state. Decide before you run <code>all</code>.</p>
 </div>
 
 <h2>What you get</h2>
@@ -248,8 +248,7 @@ python unlock.py skulls          <span class="cmt"># only skulls (safest, fully 
 python unlock.py missions        <span class="cmt"># only mission unlocks</span>
 python unlock.py difficulties    <span class="cmt"># only difficulty completions</span>
 python unlock.py rally           <span class="cmt"># only the known rally points</span>
-python unlock.py registry        <span class="cmt"># what the tool knows, and how it knows</span>
-python unlock.py restore         <span class="cmt"># roll the save FILE back to a backup</span></code></pre>
+python unlock.py registry        <span class="cmt"># what the tool knows, and how it knows</span></code></pre>
 
 <h3>The debug menu</h3>
 <p>The game ships with a hidden developer menu — free camera, skull toggles,
@@ -292,12 +291,7 @@ previous version is backed up first.</p>
 <p>Same command, more precise verbs.</p>
 <pre><code>python unlock.py list-skulls
 python unlock.py enable-skull iron
-python unlock.py enable-skull "grunt birthday party" mythic
-python unlock.py dump-json out.json
-python unlock.py apply-json out.json
-python unlock.py list-tags --filter Skull
-python unlock.py add-tag Blam.Skull.Iron
-python unlock.py remove-tag Blam.Skull.Iron</code></pre>
+python unlock.py enable-skull "grunt birthday party" mythic</code></pre>
 
 <p>Skull names are forgiving — these all mean the same skull:</p>
 <pre><code>iron   Iron   IRON   skull_iron   Blam.Skull.Iron
@@ -312,10 +306,14 @@ list so the game flags it as a <strong>new</strong> unlock — a good way to
 confirm an edit actually landed.</p>
 
 <h3>The rest</h3>
-<pre><code>python unlock.py dump-save                  <span class="cmt"># every field with byte offsets</span>
-python tests\cli_test.py                    <span class="cmt"># 109 end-to-end checks</span>
+<pre><code>python tests\cli_test.py                    <span class="cmt"># end-to-end checks</span>
 python tests\roundtrip_test.py              <span class="cmt"># prove the parser is lossless</span>
 .\tools\backup.ps1 -Label before-something  <span class="cmt"># snapshot saves + checksums</span></code></pre>
+
+<p>There are also maintenance and debugging commands — working with backups
+directly, dumping the save's structure, editing raw tag strings. They're hidden
+from <code>--help</code> because none of them do what someone hoping to undo an
+unlock would want. See <a href="https://github.com/Jesusrz001/meteorite-savetool/blob/main/docs/DEV_COMMANDS.md">DEV_COMMANDS.md</a>.</p>
 
 <h2>Is this safe?</h2>
 
@@ -350,13 +348,15 @@ They were removed: the server restores anything they took away, so they could
 not do what their names promised.</p>
 
 <h3>If something goes wrong</h3>
-<pre><code>python unlock.py restore</code></pre>
-<p>Or restore any snapshot in <code>backups\</code> by hand:</p>
-<pre><code>Copy-Item "backups\&lt;timestamp&gt;\Progress.sav" `
+<p>Every write leaves a backup next to the save. To put the previous bytes
+back:</p>
+<pre><code>Copy-Item "$env:LOCALAPPDATA\Meteorite\Saved\SaveGames\Progress.sav.bak.&lt;stamp&gt;" `
   "$env:LOCALAPPDATA\Meteorite\Saved\SaveGames\Progress.sav" -Force</code></pre>
 <p>Worst case, deleting <code>Progress.sav</code> makes the game build a fresh
-one. You'd lose skull unlocks and menu progress — <strong>not</strong> your
-campaign saves.</p>
+one. You'd lose menu progress — <strong>not</strong> your campaign saves.</p>
+<p>Neither recovers unlocks you've already applied; the server restores those on
+the next launch either way. See <a href="https://github.com/Jesusrz001/meteorite-savetool/blob/main/docs/DEV_COMMANDS.md">DEV_COMMANDS.md</a>
+for the maintenance commands and the evidence behind that.</p>
 
 <h2>Troubleshooting</h2>
 <div class="scroll">

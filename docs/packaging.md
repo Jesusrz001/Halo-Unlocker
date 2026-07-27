@@ -99,7 +99,7 @@ docs/
 
 tests/
   fixture.sav ··········· neutral save, tag lists emptied
-  cli_test.py ··········· 109 end-to-end checks - the release gate
+  cli_test.py ··········· 137 end-to-end checks - the release gate
   roundtrip_test.py ····· parser losslessness - the game-patch canary
   registry_test.py ······ registry vs tags real saves contain
 

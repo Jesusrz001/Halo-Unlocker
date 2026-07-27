@@ -7,7 +7,6 @@ replacing anything.
 
     python unlock.py                 what is unlocked right now
     python unlock.py all             unlock everything
-    python unlock.py restore         roll the save file back to a backup
 
 THIS IS A ONE-WAY TOOL. Unlocks sync to Halo's progression service the next time
 the game runs, and that service only ever merges upward - it will not accept a
@@ -16,9 +15,11 @@ launch, whatever the local file says. Verified directly: a full rollback to an
 untouched 24-tag save was overwritten with 202 tags on the next launch, with
 CoreSave_0.sav never touched.
 
-So `restore` restores the *file*, not your unlock state. There is no undo for
-unlocking. Removing tags locally is only useful for inspecting how the game
-reacts - see remove-tag.
+There is no undo for unlocking, and nothing in the user-facing command set
+pretends otherwise. Maintenance and debugging commands - restore, add-tag,
+remove-tag, list-tags, dump-save, dump-json, apply-json - still exist and still
+work, but are hidden from --help so nobody reaches for them expecting an undo.
+They are documented in docs/DEV_COMMANDS.md.
 
 Add --json to any command for machine-readable output. See AGENTS.md.
 """
@@ -523,20 +524,38 @@ def build_parser() -> argparse.ArgumentParser:
         description="Unlock skulls, missions and rally points in "
                     "Halo: Campaign Evolved.",
         epilog="One-way tool: unlocks sync to Halo's servers on the next launch "
-               "and cannot be reversed locally. 'restore' rolls back the file, "
-               "not your unlocks. Close the game before writing. Backups are "
-               "automatic. Flags may go before or after the command. "
-               "Most people only need:  python unlock.py all",
+               "and cannot be reversed. Close the game before writing. Backups "
+               "are automatic. Flags may go before or after the command. "
+               "Most people only need:  python unlock.py all"
+               "   |   Maintenance and debugging commands are hidden; see "
+               "docs/DEV_COMMANDS.md.",
     )
     add_common(p, suppress=False)
     common = argparse.ArgumentParser(add_help=False)
     add_common(common, suppress=True)
 
     sub = p.add_subparsers(dest="command")
+    public: list[str] = []
 
-    def add(name: str, help_text: str, func) -> argparse.ArgumentParser:
-        s = sub.add_parser(name, parents=[common], help=help_text)
+    def add(name: str, help_text: str, func, dev: bool = False):
+        """dev=True keeps the command working but hides it from `--help`.
+
+        These are maintenance and debugging tools. Showing them to someone who
+        just wants their skulls unlocked invites the wrong action - `restore`
+        in particular reads like an undo and is not one. Documented in
+        docs/DEV_COMMANDS.md instead.
+
+        Omitting `help` is what hides a subparser: argparse only lists commands
+        that have it. Passing argparse.SUPPRESS does not work here - it renders
+        the literal string '==SUPPRESS=='. The metavar is set at the end so the
+        usage line matches the visible set.
+        """
+        kwargs = {} if dev else {"help": help_text}
+        s = sub.add_parser(name, parents=[common],
+                           description=help_text, **kwargs)
         s.set_defaults(func=func)
+        if not dev:
+            public.append(name)
         return s
 
     add("status", "show what is unlocked (default)", cmd_status)
@@ -558,34 +577,46 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("state", nargs="?", choices=["on", "off"],
                    help="omit to just show the current state")
 
-    add("restore", "roll the save file back to the newest automatic backup "
-                   "(does NOT undo unlocks - the server restores them)",
-        cmd_restore)
-
     s = add("list-skulls", "list every skull and its state", cmd_list_skulls)
     s.add_argument("--only-unlocked", action="store_true")
 
-    s = add("list-tags", "print every raw gameplay tag in the save", cmd_list_tags)
+    add("registry", "print the unlockable registry and provenance", cmd_registry)
+
+    # ------------------------------------------------------------------
+    # Maintenance and debugging. Hidden from --help; see docs/DEV_COMMANDS.md.
+    # They still run, so existing scripts and agents keep working.
+    # ------------------------------------------------------------------
+
+    add("restore", "roll the save FILE back to the newest automatic backup - "
+                   "this is not an undo for unlocking, the server restores "
+                   "unlocks on the next launch regardless",
+        cmd_restore, dev=True)
+
+    s = add("list-tags", "print every raw gameplay tag in the save",
+            cmd_list_tags, dev=True)
     s.add_argument("--filter", help="only show tags containing this substring")
 
-    add("registry", "print the unlockable registry and provenance", cmd_registry)
-    add("dump-save", "pretty-print every field in the save file", cmd_dump_save)
+    add("dump-save", "pretty-print every field in the save file",
+        cmd_dump_save, dev=True)
 
-    s = add("add-tag", "append raw gameplay tags verbatim", cmd_add_tag)
+    s = add("add-tag", "append raw gameplay tags verbatim",
+            cmd_add_tag, dev=True)
     s.add_argument("tag", nargs="+")
     s.add_argument("--notify", action="store_true")
 
-    s = add("remove-tag", "remove raw gameplay tags verbatim (debugging only - "
-                          "the server puts them back on the next launch)",
-            cmd_remove_tag)
+    s = add("remove-tag", "remove raw gameplay tags verbatim - for observing "
+                          "what the server puts back, not for re-locking",
+            cmd_remove_tag, dev=True)
     s.add_argument("tag", nargs="+")
 
-    s = add("dump-json", "write current state to JSON", cmd_dump_json)
+    s = add("dump-json", "write current state to JSON", cmd_dump_json, dev=True)
     s.add_argument("output")
 
-    s = add("apply-json", "apply tag containers from JSON", cmd_apply_json)
+    s = add("apply-json", "apply tag containers from JSON",
+            cmd_apply_json, dev=True)
     s.add_argument("input")
 
+    sub.metavar = "{" + ",".join(public) + "}"
     return p
 
 

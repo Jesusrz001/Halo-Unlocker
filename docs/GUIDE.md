@@ -1,4 +1,4 @@
-# meteorite-savetool — guide
+# Halo Unlocker — guide
 
 Unlock skulls, missions and rally points in **Halo: Campaign Evolved** by editing
 your save file directly. No debug menu, no mod manager, no game files touched.
@@ -186,7 +186,7 @@ python tests\roundtrip_test.py               # prove the parser is lossless
 There are also maintenance and debugging commands — working with backups
 directly, dumping the save's structure, editing raw tag strings. They are
 hidden from `--help` because none of them do what someone hoping to undo an
-unlock would want. See [DEV_COMMANDS.md](https://github.com/Jesusrz001/meteorite-savetool/blob/main/docs/DEV_COMMANDS.md).
+unlock would want. See [DEV_COMMANDS.md](https://github.com/Jesusrz001/Halo-Unlocker/blob/main/docs/DEV_COMMANDS.md).
 
 ---
 
@@ -229,7 +229,7 @@ Worst case, deleting `Progress.sav` makes the game build a fresh one. You would
 lose menu progress, **not** your campaign saves.
 
 Neither recovers unlocks you have already applied — the server restores those
-on the next launch either way. See [DEV_COMMANDS.md](https://github.com/Jesusrz001/meteorite-savetool/blob/main/docs/DEV_COMMANDS.md) for the
+on the next launch either way. See [DEV_COMMANDS.md](https://github.com/Jesusrz001/Halo-Unlocker/blob/main/docs/DEV_COMMANDS.md) for the
 maintenance commands and the evidence behind that.
 
 ---

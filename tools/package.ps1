@@ -64,7 +64,7 @@ if ($Target -eq 'all') {
     }
 
     Write-Host "All three targets built. Zips:" -ForegroundColor Green
-    Get-ChildItem (Join-Path $root 'dist') -Filter 'meteorite-unlocker-*.zip' |
+    Get-ChildItem (Join-Path $root 'dist') -Filter 'halo-unlocker-*.zip' |
         Sort-Object Name |
         ForEach-Object {
             $kb = [math]::Round($_.Length / 1KB, 1)
@@ -73,7 +73,7 @@ if ($Target -eq 'all') {
     return
 }
 
-if (-not $Name) { $Name = "meteorite-unlocker-$Target" }
+if (-not $Name) { $Name = "halo-unlocker-$Target" }
 
 $dist = Join-Path $root 'dist'
 $stage = Join-Path $dist $Name

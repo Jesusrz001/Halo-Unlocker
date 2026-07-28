@@ -60,7 +60,7 @@ touched — `CoreSave_0.sav` is never written to.
 Backups pile up next to the save as `Progress.sav.bak.<timestamp>`, so the
 previous bytes are always recoverable. That said, recovering the file does not
 undo an unlock — see the warning above. Maintenance commands for working with
-backups directly are in [DEV_COMMANDS.md](https://github.com/Jesusrz001/meteorite-savetool/blob/main/docs/DEV_COMMANDS.md).
+backups directly are in [DEV_COMMANDS.md](https://github.com/Jesusrz001/Halo-Unlocker/blob/main/docs/DEV_COMMANDS.md).
 
 ## More
 

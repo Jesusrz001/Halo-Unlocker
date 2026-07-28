@@ -112,7 +112,7 @@ backups/, extract/, dist/  gitignored. Never ship.
 
 ## Release checklist
 
-1. `python tests\cli_test.py` — must be 109/109.
+1. `python tests\cli_test.py` — must be 137/137.
 2. `.\tools\package.ps1 -Target all`.
 3. Confirm the dev zip passes `python tests\cli_test.py` **from inside the
    extracted copy**. That is the real proof it is self-contained; the script

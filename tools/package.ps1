@@ -1,4 +1,4 @@
-#Requires -Version 7
+#Requires -Version 5.1
 <#
 .SYNOPSIS
   Builds a self-contained distributable of the unlocker.
@@ -147,6 +147,12 @@ if ($Target -eq 'exe') {
     # Double-click wrappers. Each cd's to the exe folder so it works no matter
     # where the user drops the folder. Each pauses at end so the window stays.
     $bats = @{
+        'Launch GUI.bat' = @"
+@echo off
+setlocal
+cd /d "%~dp0"
+start "" "%~dp0Unlock.exe" gui
+"@
         'Unlock Everything.bat' = @"
 @echo off
 setlocal
@@ -312,12 +318,14 @@ Nothing here modifies, patches, or redistributes game files.
     # -------- user / dev: manifest-driven copy --------
     $manifest = [ordered]@{
         'unlock.py'                = @('user', 'dev')
+        'Launch GUI.bat'           = @('user', 'dev')
         'README.md'                = @('user', 'dev')
         'src\progress_parser.py'   = @('user', 'dev')
         'src\progress_modifier.py' = @('user', 'dev')
         'src\registry.py'          = @('user', 'dev')
         'src\registry_data.py'     = @('user', 'dev')
         'src\debugmenu.py'         = @('user', 'dev')
+        'src\gui.py'               = @('user', 'dev')
         'docs\GUIDE.md'            = @('user', 'dev')
         'docs\guide.html'          = @('user', 'dev')
         'AGENTS.md'                = @('dev')

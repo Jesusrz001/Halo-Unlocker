@@ -319,6 +319,29 @@ class Property:
                 )
             return PropertyList.read(r)
 
+        if kind == "ArrayProperty":
+            inner = type_name.params[0].name.text if type_name.params else ""
+            count = r.i32()
+            if count < 0:
+                raise ParseError(
+                    f"ArrayProperty '{name.text}' has negative count {count}"
+                )
+            if inner == "StructProperty":
+                elements = []
+                for _ in range(count):
+                    elements.append(PropertyList.read(r))
+                return elements
+            # For all other inner types, read the remaining bytes as raw data.
+            remaining = size - 4
+            if remaining < 0:
+                raise ParseError(
+                    f"ArrayProperty '{name.text}' at 0x{offset:x}: "
+                    f"size {size} too small for count"
+                )
+            body = r.take(remaining)
+            # Store the count and body together so write() can reproduce them
+            return (count, body)
+
         raise UnknownPropertyType(
             f"'{kind}' (property '{name.text}' at 0x{offset:x}) is not implemented"
         )
@@ -334,6 +357,21 @@ class Property:
             vw.i32(self.value)
         elif kind == "StructProperty":
             self.value.write(vw)
+        elif kind == "ArrayProperty":
+            inner = self.type_name.params[0].name.text if self.type_name.params else ""
+            if inner == "StructProperty":
+                vw.i32(len(self.value))
+                for elem in self.value:
+                    elem.write(vw)
+            else:
+                if isinstance(self.value, tuple) and len(self.value) == 2:
+                    count, body = self.value
+                    vw.i32(count)
+                    vw.put(body)
+                else:
+                    # Fallback for legacy/malformed data
+                    body = self.value if isinstance(self.value, (bytes, bytearray)) else b""
+                    vw.put(body)
         else:
             raise UnknownPropertyType(f"cannot serialize '{kind}'")
 

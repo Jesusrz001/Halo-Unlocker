@@ -294,6 +294,46 @@ def cmd_all(args) -> int:
 def cmd_group(args) -> int:
     return do_unlock(args, [args.command])
 
+def cmd_laso(args) -> int:
+    save, original = pm.load(args.save)
+    unlocked = pm.container(save, pm.UNLOCKED_PATH)
+    notified = pm.container(save, pm.NOTIFIED_PATH)
+    present = set(unlocked.names)
+
+    tags = registry.laso_completion_tags()
+    to_add = [(tag, conf) for tag, conf in tags if tag not in present]
+
+    if not to_add:
+        print("Nothing to do - all LASO completions are already unlocked.")
+        return 0
+
+    print(f"LASO completions already present: {len(tags) - len(to_add)}/{len(tags)}")
+    print(f"LASO completions to add: {len(to_add)}")
+
+    for tag, _ in to_add:
+        print(f"  + {tag}")
+
+    if args.dry_run:
+        print("\n--dry-run: nothing written.")
+        return 0
+
+    if not gate(args, "Proceed with LASO-only unlock?"):
+        return 1
+
+    for tag, _ in to_add:
+        unlocked.tags.append(FStr.of(tag))
+        notified.tags.append(FStr.of(tag))
+
+    rc = commit(args, save, original)
+
+    print(f"\nDone - added {len(to_add)} LASO completion tags.")
+    return rc
+
+
+def cmd_gui(args) -> int:
+    import gui
+    return gui.launch_gui(args.save, args.game_ini, lang=getattr(args, "lang", "en"))
+
 
 def toggle_skulls(args, leaves: list[str], enable: bool) -> int:
     save, original = pm.load(args.save)
@@ -582,6 +622,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     add("registry", "print the unlockable registry and provenance", cmd_registry)
 
+    add("laso", "unlock only LASO mission completions", cmd_laso)
+
+    s = add("gui", "launch the graphical user interface", cmd_gui)
+    s.add_argument("--lang", choices=["en", "es"], default="en",
+                   help="interface language (en or es, default: en)")
+
     # ------------------------------------------------------------------
     # Maintenance and debugging. Hidden from --help; see docs/DEV_COMMANDS.md.
     # They still run, so existing scripts and agents keep working.
@@ -625,7 +671,7 @@ def main(argv: list[str]) -> int:
     if args.command is None:
         args.command, args.func = "status", cmd_status
     try:
-        if args.command not in ("registry",) and not args.save.is_file():
+        if args.command not in ("registry", "gui") and not args.save.is_file():
             raise pm.UsageError(f"save not found: {args.save}")
         return args.func(args)
     except SaveToolError as exc:

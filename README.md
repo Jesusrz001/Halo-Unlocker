@@ -9,8 +9,11 @@ Windows only — it reads `%LOCALAPPDATA%` and checks for the running game.
 
 ## Get started
 
+**Visual Interface (GUI) — No commands needed!**
+Double-click **`Launch GUI.bat`** in the project folder (or run `python unlock.py gui`). A visual window will open where you can view your progress, unlock all or specific skulls/missions/LASO, and enable the debug menu in 1 click.
+
 **Just want the unlocks?** Grab the **standalone build** — no Python, nothing to
-install. Close the game, double-click *Unlock Everything.bat*, done. It's an
+install. Close the game, double-click *Launch GUI.bat* or *Unlock Everything.bat*, done. It's an
 unsigned executable, so Windows SmartScreen may warn once; *More info → Run
 anyway*.
 
@@ -20,6 +23,10 @@ During install, tick **“Add python.exe to PATH”** — if you miss that check
 
 Then **close the game** and run:
 
+```
+Launch GUI.bat
+```
+or via command line:
 ```
 python unlock.py all
 ```

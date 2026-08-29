@@ -77,7 +77,7 @@ def test_layout() -> None:
     for folder in ("src", "docs", "tests", "tools"):
         check(f"{folder}/ exists", (ROOT / folder).is_dir())
     for mod in ("progress_parser.py", "progress_modifier.py", "registry.py",
-                "registry_data.py", "debugmenu.py"):
+                "registry_data.py", "debugmenu.py", "gui.py"):
         check(f"src/{mod} present", (ROOT / "src" / mod).is_file())
     check("progress_modifier has no CLI",
           "argparse" not in (ROOT / "src" / "progress_modifier.py").read_text(),
@@ -386,7 +386,7 @@ def test_powershell_scripts(tmp: Path) -> None:
     out = tmp / "bk"
 
     r = subprocess.run(
-        [pwsh, "-NoProfile", "-File", str(backup),
+        [pwsh, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(backup),
          "-Label", "unittest", "-SaveDir", str(saves), "-BackupRoot", str(out)],
         capture_output=True, text=True, timeout=180)
     check("backup.ps1 runs", r.returncode == 0, r.stdout + r.stderr)

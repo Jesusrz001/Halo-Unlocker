@@ -154,6 +154,12 @@ def all_completion_tags() -> list[tuple[str, str]]:
             out.append((f"{COMPLETION_PREFIX}{tier}.{mid}", VERIFIED))
     return out
 
+def laso_completion_tags() -> list[tuple[str, str]]:
+    return [
+        (f"{COMPLETION_PREFIX}LASO.{mid}", VERIFIED)
+        for mid in registry_data.DIFFICULTY_TIERS["LASO"]
+    ]
+
 
 def all_insertion_tags() -> list[tuple[str, str]]:
     out = []
